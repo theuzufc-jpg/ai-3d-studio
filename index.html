@@ -32,7 +32,7 @@ footer{background:var(--pan);border-top:1px solid var(--lin);padding:6px 0 max(8
 @media(min-width:1000px){footer{display:grid;grid-template-columns:1fr 1fr}}
 </style>
 <footer id="ctl"></footer>
-<script>addEventListener("error",e=>{const c=document.getElementById("ct");if(c&&document.getElementById("carga").style.display!=="none")c.textContent="Erro ao abrir o 3D: "+(e.message||"um arquivo não carregou")+". Tente atualizar o navegador."},true)</script>
+<script>addEventListener("error",e=>{const c=document.getElementById("ct");if(c&&document.getElementById("carga").style.display!=="none"&&!/WebGL/.test(e.message||""))c.textContent="Erro ao abrir o 3D: "+(e.message||"um arquivo não carregou")+". Tente atualizar o navegador."},true)</script>
 <script type="module">
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
