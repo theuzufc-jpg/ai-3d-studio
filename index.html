@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Laboratório da Criatura</title>
+<meta name="description" content="Criatura de terror em 3D: gire, veja as 13 animações e apague a luz.">
+<meta property="og:title" content="Laboratório da Criatura"><meta property="og:description" content="Gire a criatura em 3D, toque as 13 animações e apague a luz.">
 <meta name="claude:search" content="Laboratório 3D branco com uma criatura de terror esculpida no Blender. A pessoa gira o modelo, toca 13 animações (parado, andar, espreitar, correr, salto, golpes, morrer e outras), vê textura, argila, malha, relevo e esqueleto, troca o nível de detalhe e apaga a luz para usar uma lanterna. Visualizador de personagem, model viewer.">
 <style>
 :root{color-scheme:light;--bg:#eceded;--ink:#17191a;--mut:#5d6365;--pan:#ffffff;--lin:#d3d6d7;--ac:#8c2f22}
@@ -11,7 +13,7 @@ button{font:inherit;color:inherit}button:focus-visible{outline:2px solid var(--a
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@600&display=swap">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/addons/"}}</script>
 </head><body>
 <style>
 #pal{position:relative;flex:1;min-height:0;touch-action:none}#pal canvas{display:block;width:100%;height:100%}
@@ -30,6 +32,7 @@ footer{background:var(--pan);border-top:1px solid var(--lin);padding:6px 0 max(8
 @media(min-width:1000px){footer{display:grid;grid-template-columns:1fr 1fr}}
 </style>
 <footer id="ctl"></footer>
+<script>addEventListener("error",e=>{const c=document.getElementById("ct");if(c&&document.getElementById("carga").style.display!=="none")c.textContent="Erro ao abrir o 3D: "+(e.message||"um arquivo não carregou")+". Tente atualizar o navegador."},true)</script>
 <script type="module">
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -38,7 +41,10 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 const $=i=>document.getElementById(i), INFO={"tris": {"0": [59076, 4828, 51456], "1": [24810, 2896, 26474], "2": [7678, 1448, 10494]}, "bytes": [7739496, 4092504, 2376128], "ossos": 50};
 
 // ---------- palco
-const pal=$('pal'), r=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+const pal=$('pal'); let r;
+try{r=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}
+catch(e){try{r=new T.WebGLRenderer()}catch(f){$('ct').textContent='Este navegador está sem suporte a 3D (WebGL). Abra o link no Chrome ou no Safari, fora do navegador interno do app.';throw f}}
+r.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();if(!location.search)location.search='?leve'});
 r.setPixelRatio(Math.min(devicePixelRatio,2)); r.toneMapping=T.ACESFilmicToneMapping; r.shadowMap.enabled=true; r.shadowMap.type=T.PCFSoftShadowMap;
 pal.prepend(r.domElement);
 const cena=new T.Scene, cam=new T.PerspectiveCamera(30,1,.02,60), ctl=new OrbitControls(cam,r.domElement);
@@ -55,7 +61,7 @@ const piso=new T.Mesh(chao.geometry,new T.MeshStandardMaterial({color:0x3a3a38,r
 const grade=new T.GridHelper(12,48,0x8d9396,0x8d9396); grade.material.transparent=true; grade.material.opacity=.32; grade.position.y=.001; cena.add(grade);
 
 // ---------- estado
-const E={anim:'Parado',vista:'tq',modo:'cor',lod:0,noite:false,giro:false,lento:false,esq:false,Corpo:true,Crina:true,Garras_Dentes_Olhos:true};
+const E={anim:'Parado',vista:'tq',modo:'cor',lod:location.search==='?leve'||(navigator.deviceMemory||8)<=3?2:(navigator.deviceMemory||8)<=4?1:0,noite:false,giro:false,lento:false,esq:false,Corpo:true,Crina:true,Garras_Dentes_Olhos:true};
 const LACO=new Set(['Parado','Andar','Espreitar','Correr','Comer']), VEL={Andar:.339,Espreitar:.143,Correr:1.973};
 let mod,mix,ac={},dist=0,esq,tok=0,alvo=null; const cache=[];
 const argila=new T.MeshStandardMaterial({color:0xb9b4ac,roughness:.62});
@@ -150,5 +156,5 @@ function quadro(){
   ctl.autoRotate=E.giro; ctl.autoRotateSpeed=1.6; ctl.update(d); r.render(cena,cam);
 }
 r.setAnimationLoop(quadro); window.__lab={E,quadro,r,ver,get mix(){return mix},get ok(){return !!mod}};
-lod(0);
+lod(E.lod);
 </script></body></html>
